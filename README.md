@@ -13,6 +13,9 @@ Static site: HTML, CSS and a little JavaScript. No build step is needed to host 
 - Photos: replace the files in `assets/team/` (square, 600px or larger).
 - Colours: the `:root` line in `assets/style.css`.
 
+## Articles
+Edit `articles.py`, then run `python3 build.py`. Each is marked as a draft in `build.py`; remove that line once a partner has approved the article.
+
 ## Before going live
 - [ ] Each founder approves their name, title, photo and biography, and has checked their employer's rules.
 - [ ] Confirm the company name, and that the services listed are ones you will deliver.

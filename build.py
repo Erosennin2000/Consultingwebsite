@@ -1,8 +1,9 @@
 """Writes the seven HTML pages. Edit text here, then run: python3 build.py"""
 from pathlib import Path
+from articles import ARTICLES
 ROOT = Path(__file__).parent
 BRAND = "Sennincorp"
-NAV = [("advisory","Advisory"),("outsourcing","Outsourcing"),("industries","Industries"),("about","About"),("careers","Careers")]
+NAV = [("advisory","Advisory"),("outsourcing","Outsourcing"),("industries","Industries"),("insights","Insights"),("about","About"),("careers","Careers")]
 
 def page(slug, title, desc, body):
     here = ' aria-current="page"'
@@ -25,7 +26,7 @@ def page(slug, title, desc, body):
 </div></header>
 <main id="main">{body}</main>
 <footer><div class="wrap">
-<a href="advisory.html">Advisory</a><a href="outsourcing.html">Outsourcing</a><a href="about.html">About</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a>
+<a href="insights.html">Insights</a><a href="advisory.html">Advisory</a><a href="outsourcing.html">Outsourcing</a><a href="about.html">About</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a>
 <p>Content on this site is general information. It is not investment, legal or tax advice, or an offer or solicitation to invest. Employers named in founder biographies are part of individual career histories; they are not clients, partners or endorsers of {BRAND}.</p>
 <p>&copy; 2026 {BRAND}</p>
 </div></footer>
@@ -69,27 +70,53 @@ TEAM = [
 FIRMS = ["McKinsey &amp; Company","KPMG","Deloitte","Shell Foundation","Coronation Merchant Bank","Ecobank","Seplat Energy","NOVA Bank","Hugo","Canary Point","All On"]
 def photo(s,n): return f'<div class="photo"><img src="assets/team/{s}.jpg" alt="{n}" width="112" height="112"></div>'
 
-marquee = "".join(f"<span>{f}</span>" for f in FIRMS) + "".join(f'<span aria-hidden="true">{f}</span>' for f in FIRMS)
-faces = "".join(f'<a href="about.html#{s}">{photo(s,n)}{n}<small>{r}</small></a>' for s,n,r,_,_ in TEAM)
 
-page("index","Advisory and outsourcing","Sennincorp pairs expert advisers with managed outsourcing teams for SMEs, fintech and financial services.",
-f'''<div class="dark hero"><canvas id="strands" aria-hidden="true"></canvas><div class="wrap">
-<h1>Expert advice. Teams that deliver.</h1>
-<p>We help SMEs, fintechs and financial institutions set direction, build the business and run the work.</p>
-<div class="actions"><a class="btn accent big" href="contact.html">Start a conversation</a><a class="btn ghost" href="about.html">Meet the partners</a></div>
-</div></div>
-<section><div class="wrap"><h2>What do you need?</h2>
-<div class="doors">
-<a class="card reveal" href="advisory.html"><h3>I need expertise</h3><p>Consultants in strategy, business building, transformation, investment and treasury.</p><span class="go">Explore advisory &rarr;</span></a>
-<a class="card reveal" href="outsourcing.html"><h3>I need a team</h3><p>Outsourced people for support, operations, finance, sales and technology.</p><span class="go">Explore outsourcing &rarr;</span></a>
-</div></div></section>
-<section style="padding-top:0"><div class="wrap"><h2>Where our partners have worked</h2>
-<div class="marquee"><div>{marquee}</div></div>
-<p class="note">Individual career histories. These organisations are not Sennincorp clients or endorsers.</p></div></section>
-<section style="background:#fff"><div class="wrap"><h2>Five partners, one firm</h2><p>Strategy, transformation, investment and treasury experience around one table.</p>
+def mins(a): return max(1, round(sum(len(p.split()) for _,ps in a[5] for p in ps)/200))
+def art(shape, cls=""): return f'<canvas class="art {cls}" data-shape="{shape}" aria-hidden="true"></canvas>'
+def story(a, cls=""):
+    slug,topic,title,dek,shape,_=a
+    return f'<a class="story reveal {cls}" href="insight-{slug}.html" data-topic="{topic}">{art(shape)}<span class="tag">{topic} &middot; {mins(a)} min read</span><h3>{title}</h3><p>{dek}</p></a>'
+faces = "".join(f'<a href="about.html#{s}">{photo(s,n)}{n}<small>{r}</small></a>' for s,n,r,_,_ in TEAM)
+slides = "".join(f'<div class="slide{" on" if i==0 else ""}" data-shape="{a[4]}"><span class="tag">{a[1]}</span><h2>{a[2]}</h2><p>{a[3]}</p><a class="btn accent" href="insight-{a[0]}.html">Read the article</a></div>' for i,a in enumerate(ARTICLES[:4]))
+tabs = "".join(f'<button type="button" aria-pressed="{"true" if i==0 else "false"}"><i></i>{a[1]}</button>' for i,a in enumerate(ARTICLES[:4]))
+ticker = "".join(f"<span>{t}</span>" for t in ["Strategy","Transformation","Treasury","Investment","Fintech","Outsourcing","Venture building","Technology"])
+
+page("index","Advisory, outsourcing and insights","Sennincorp: advisory, outsourcing and practical insights for SMEs, fintech and financial services.",
+f'''<h1 class="sr">Sennincorp: expert advice and teams that deliver</h1>
+<div class="dark feature" id="feature">{art(ARTICLES[0][4],"bg")}<div class="wrap"><div class="slides">{slides}</div>
+<div class="tabs" role="group" aria-label="Featured articles">{tabs}<button type="button" id="hold">Pause</button></div></div></div>
+<div class="ticker" aria-hidden="true"><div>{ticker*2}</div></div>
+<section><div class="wrap"><div class="bar"><h2>Latest insights</h2><a href="insights.html">See all insights &rarr;</a></div>
+<div class="mosaic">{story(ARTICLES[0],"lead")}{"".join(story(a) for a in ARTICLES[1:5])}</div></div></section>
+<section class="dark"><div class="wrap"><h2>What can we help you with?</h2>
+<form class="finder" action="contact.html"><span>I run a</span><select id="sector" aria-label="Your sector"><option>small or mid-sized business</option><option>fintech</option><option>financial institution</option><option>technology company</option></select><span>and I need help with</span><select id="need" aria-label="What you need"><option value="strategy-questions">setting strategy</option><option value="cash-view">managing cash</option><option value="outsource-first">getting more capacity</option><option value="fintech-launch">launching a product</option><option value="after-merger">transformation or a merger</option><option value="investor-ready">raising investment</option></select><button class="btn accent" type="submit">Show me where to start</button></form>
+<div id="answer" aria-live="polite"></div></div></section>
+<section><div class="wrap"><h2>How we work with you</h2><div class="doors">
+<a class="card reveal" href="advisory.html"><h3>Advisory</h3><p>Strategy, venture building, transformation, investment and treasury.</p><span class="go">Explore advisory &rarr;</span></a>
+<a class="card reveal" href="outsourcing.html"><h3>Outsourcing</h3><p>Managed teams for support, operations, finance, sales and technology.</p><span class="go">Explore outsourcing &rarr;</span></a></div></div></section>
+<section style="background:#fff"><div class="wrap"><h2>Meet the partners</h2><p>Strategy, transformation, investment and treasury experience around one table.</p>
 <div class="faces">{faces}</div><a class="btn" href="about.html">Read their backgrounds</a></div></section>
-<section class="dark"><div class="wrap"><h2>How an outsourced team starts</h2>{steps()}</div></section>
 {close("Tell us what you're working on","A few lines is enough to start.","Start a conversation","contact.html")}''')
+
+topics = ["All"] + [a[1] for a in ARTICLES]
+page("insights","Insights","Practical articles on strategy, treasury, outsourcing, fintech, transformation and investment.",
+head("Insights","Short, practical reading for people running and building businesses.")+
+f'''<section><div class="wrap"><div class="tools"><div><label for="q">Search articles</label><input id="q" type="search"></div>
+<div class="chips" role="group" aria-label="Filter by topic">{"".join(f'<button type="button" aria-pressed="{"true" if t=="All" else "false"}">{t}</button>' for t in topics)}</div></div>
+<div class="mosaic list">{"".join(story(a) for a in ARTICLES)}</div>
+<div id="none" hidden><h3>No articles match</h3><p>Try another word or topic.</p><button class="btn" type="button" id="clear">Clear filters</button></div></div></section>''')
+
+for i,a in enumerate(ARTICLES):
+    slug,topic,title,dek,shape,parts=a
+    toc="".join(f'<li><a href="#s{j}">{h}</a></li>' for j,(h,_) in enumerate(parts))
+    body="".join(f'<h2 id="s{j}">{h}</h2>'+"".join(f"<p>{x}</p>" for x in ps) for j,(h,ps) in enumerate(parts))
+    more="".join(story(ARTICLES[(i+k)%len(ARTICLES)]) for k in (1,2,3))
+    page(f"insight-{slug}",title,dek,
+f'''<div id="read" aria-hidden="true"></div><div class="dark feature small">{art(shape,"bg")}<div class="wrap"><span class="tag">{topic} &middot; {mins(a)} min read</span><h1>{title}</h1><p>{dek}</p></div></div>
+<section><div class="wrap article"><aside><b>In this article</b><ol>{toc}</ol><button class="btn" type="button" id="share">Copy link</button></aside>
+<article><p class="draft">Draft for partner review. General information, not advice for your situation.</p><p class="by">By Sennincorp &middot; November 2026</p>{body}
+<p><a class="btn" href="contact.html">Talk to us about this</a></p></article></div></section>
+<section style="background:#fff"><div class="wrap"><h2>Keep reading</h2><div class="mosaic list">{more}</div></div></section>''')
 
 page("advisory","Advisory","Strategy, venture building, transformation, investment and treasury advisory.",
 head("Advisory","Senior expertise for the decisions that shape your business.")+
